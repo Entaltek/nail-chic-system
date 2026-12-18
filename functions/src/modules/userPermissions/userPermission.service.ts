@@ -3,6 +3,7 @@ import * as repository from './userPermission.repository';
 import { UserPermission } from './userPermission.model';
 
 import { isSuperAdminEmail } from '../../config/admin';
+import { forgetPermissions } from '../../middlewares/permissions';
 
 export const getAllPermissions = async () => {
   return await repository.getAll();
@@ -26,5 +27,6 @@ export const updatePermissions = async (userId: string, email: string, modules: 
   };
 
   await repository.upsert(userId, data);
+  forgetPermissions(userId);
   return { id: userId, ...data };
 };

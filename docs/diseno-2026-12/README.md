@@ -81,16 +81,19 @@ Correcciones tras la ronda 1:
 
 - `functions/src/middlewares/auth.ts`: `requireAuth` verifica el token de Firebase en **todas** las rutas (401 sin token o con token inválido) y deja el usuario en `res.locals.user`.
 - `requireSuperAdmin` protege `GET /users` (antes cualquiera podía listar todas las cuentas) y `GET`/`PUT /user-permissions` (antes cualquiera podía darse permisos). `GET /user-permissions/:userId` solo para el propio usuario o el super admin.
-- El correo del super admin vive en un solo lugar (`functions/src/config/admin.ts`, configurable con `SUPER_ADMIN_EMAIL`).
-- `PUT /sesiones/:id/finalizar` valida monto, minutos y método de pago antes de escribir.
+- **Permisos por módulo en el servidor** (`functions/src/middlewares/permissions.ts`). Antes solo ocultaban el menú. Una cuenta sin módulos asignados recibe 403 en todo, así que quien se registra por su cuenta no ve nada hasta que el super admin le da acceso. Para escribir hace falta el módulo de la sección (p. ej. Servicio puede crear clientas y cerrar servicios, pero no tocar costos ni inventario). Las rutas financieras piden su módulo también para leer.
+- El correo del super admin se compara sin distinguir mayúsculas. Backend: `functions/src/config/admin.ts` (`SUPER_ADMIN_EMAIL`). Frontend, solo para mostrar el menú: `VITE_SUPER_ADMIN_EMAIL` en `src/stores/userStore.ts`. Si se cambia, hay que cambiar los dos y usar un correo que ya tenga cuenta (no se revisa `email_verified`).
+- `PUT /sesiones/:id/finalizar` valida monto, minutos (hasta 7 días) y método de pago, y guarda los valores ya convertidos a número.
 - Frontend: los seis servicios que llamaban al API sin token (`inventory`, `category`, `superCategory`, `service`, `movement`, `costos`) ahora usan `authFetch`, que agrega el token siempre y no rompe las subidas multipart.
 
-**Hallazgo 7 · Dashboard por dispositivo → corregido.** Ya no hay dos fuentes de verdad: el servicio se guarda una vez en `sesiones` (ahora con `costo_material` y `creado_por`) y Dashboard y Reportes lo leen con `GET /sesiones?desde=&hasta=`. Se quitó `serviceLogs`, `addServiceLog` y `getMonthlyStats` del store local.
+**Hallazgo 7 · Dashboard por dispositivo → corregido.** Ya no hay dos fuentes de verdad: el servicio se guarda una vez en `sesiones` (ahora con `costo_material` y `creado_por`) y Dashboard y Reportes lo leen con `GET /sesiones?desde=&hasta=`. Se quitó `serviceLogs`, `addServiceLog` y `getMonthlyStats` del store local. El mes se calcula con la hora local del dispositivo (el servidor corre en UTC).
+
+Revisión independiente de este cambio: ronda 1 REQUIERE CAMBIOS (sin bloqueantes): montos como texto se guardaban sin convertir; el registro abierto daba acceso a todo; mes en UTC; tope de 24 h; correo de super admin duplicado; `useMemo` inútil. Los seis quedaron corregidos.
 
 Comprobado con el API demo: sin token, 401 en todas las rutas; usuario normal, 403 en `/users` y al cambiar permisos; 10 secciones sin respuestas de error; servicio finalizado visible en el Dashboard desde un navegador limpio.
 
 Pendiente de Carlos:
 
 - **Hallazgo 5 · Alerta roja con utilidad positiva:** el semáforo suma los gastos fijos del mes completo y la utilidad no. Hay que decidir qué fórmula muestra la verdad del negocio.
-- Los datos (clientas, inventario) no están separados por negocio o dueña: cualquier cuenta con sesión ve todo. Está bien para un solo salón; si se vende a varios, hay que agregar un `ownerId` por documento.
+- Los datos (clientas, inventario) no están separados por negocio o dueña: cualquier cuenta con permisos ve los de todo el salón. Está bien para un solo salón; si se vende a varios, hay que agregar un `ownerId` por documento.
 - La consulta de `GET /sesiones` filtra solo por `fin`, así que no necesita índice compuesto en Firestore.

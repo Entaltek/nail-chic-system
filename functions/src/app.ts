@@ -2,6 +2,7 @@ import express from "express";
 import cors from "cors";
 import { DEMO_MODE } from "./config/firebase";
 import { requireAuth } from "./middlewares/auth";
+import { requireModuleAccess } from "./middlewares/permissions";
 
 import categoryRoutes from "./modules/categories/category.routes";
 import inventoryRoutes from "./modules/inventory/inventoryItem.routes";
@@ -70,9 +71,11 @@ app.use((req, res, next) => {
 });
 
 /**
- * Autenticación: todas las rutas exigen un token de Firebase válido.
+ * Autenticación: todas las rutas exigen un token de Firebase válido, y los
+ * permisos por módulo se aplican aquí (no solo en el menú del frontend).
  */
 app.use(requireAuth);
+app.use(requireModuleAccess);
 
 /**
  * Rutas

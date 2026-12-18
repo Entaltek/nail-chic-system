@@ -66,7 +66,7 @@ export const SesionesService = {
   },
 
   async finalizarSesion(id: string, payload: FinalizarSesionPayload) {
-    validarFinalizar(payload);
+    const { monto, minutos } = validarFinalizar(payload);
     const sesion = await SesionesRepository.getSesionById(id);
     if (!sesion) {
       throw new Error("Sesión no encontrada");
@@ -77,9 +77,9 @@ export const SesionesService = {
 
     const updateData = {
       estado: 'finalizado' as const,
-      precio_cobrado: payload.precio_cobrado,
+      precio_cobrado: monto,
       metodo_pago: payload.metodo_pago,
-      duracion_real_min: payload.duracion_real_min,
+      duracion_real_min: minutos,
       fin: Timestamp.now(),
       updatedAt: Timestamp.now(),
     };
@@ -101,10 +101,10 @@ export const SesionesService = {
         trabajador_id: s.trabajador_id,
         trabajador_nombre: s.trabajador_nombre,
         adicionales: (s.adicionales || []).map(a => a.nombre),
-        precio_cobrado: s.precio_cobrado ?? 0,
-        costo_material: s.costo_material ?? 0,
-        tiempo_estimado_min: s.tiempo_estimado_min,
-        duracion_real_min: s.duracion_real_min ?? 0,
+        precio_cobrado: Number(s.precio_cobrado) || 0,
+        costo_material: Number(s.costo_material) || 0,
+        tiempo_estimado_min: Number(s.tiempo_estimado_min) || 0,
+        duracion_real_min: Number(s.duracion_real_min) || 0,
         metodo_pago: s.metodo_pago,
         fin: s.fin ? s.fin.toDate().toISOString() : null,
       }))
@@ -115,16 +115,18 @@ export const SesionesService = {
 const METODOS_PAGO = ['efectivo', 'tarjeta', 'transfer'];
 
 /** Rechaza montos y duraciones inválidos antes de tocar la base de datos. */
-function validarFinalizar(p: FinalizarSesionPayload) {
+function validarFinalizar(p: FinalizarSesionPayload): { monto: number; minutos: number } {
   const monto = Number(p?.precio_cobrado);
   const minutos = Number(p?.duracion_real_min);
   if (!Number.isFinite(monto) || monto < 0 || monto > 1_000_000) {
     throw new Error('precio_cobrado inválido');
   }
-  if (!Number.isInteger(minutos) || minutos < 0 || minutos > 24 * 60) {
+  // Hasta 7 días: un cronómetro olvidado de un día para otro aún se puede cerrar.
+  if (!Number.isInteger(minutos) || minutos < 0 || minutos > 7 * 24 * 60) {
     throw new Error('duracion_real_min inválida');
   }
   if (!METODOS_PAGO.includes(p?.metodo_pago)) {
     throw new Error('metodo_pago inválido');
   }
+  return { monto, minutos };
 }

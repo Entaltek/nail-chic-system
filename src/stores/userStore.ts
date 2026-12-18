@@ -1,6 +1,9 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
+/** Debe coincidir con SUPER_ADMIN_EMAIL del backend (functions/src/config/admin.ts). */
+const SUPER_ADMIN_EMAIL = (import.meta.env.VITE_SUPER_ADMIN_EMAIL || 'sebastian.cano@entaltek.com').toLowerCase();
+
 // All app modules
 export const APP_MODULES = [
   { id: 'dashboard', label: 'Dashboard', url: '/' },
@@ -65,7 +68,8 @@ export const useUserStore = create<UserStoreState>()(
 
       setCurrentUser: (userId, email) => set({ 
         currentUserId: userId,
-        isSuperAdmin: email === 'sebastian.cano@entaltek.com'
+        // Solo para mostrar el menú completo; el API aplica los permisos de verdad.
+        isSuperAdmin: !!email && email.toLowerCase() === SUPER_ADMIN_EMAIL
       }),
 
       setAllowedModules: (modules) => set({ 

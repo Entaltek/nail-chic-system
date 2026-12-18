@@ -53,6 +53,7 @@ export async function seedDemo() {
   for (const m of team) {
     await db.collection("teamMembers").add({ ...m, ownerId: "demo", isActive: true, createdAt: now(), updatedAt: now() });
   }
-  await db.collection("userPermissions").doc("demo").set({ userId: "demo", email: "demo@nailchic.local", role: "admin", permissions: {} }, { merge: true });
+  const todos = ["dashboard", "servicio", "menu-servicios", "inventario", "categorias", "extras", "catalogo", "reportes", "clientes", "costos-gastos", "configuracion"];
+  await db.collection("userPermissions").doc("demo").set({ userId: "demo", email: "demo@nailchic.local", modules: Object.fromEntries(todos.map((m) => [m, true])) }, { merge: true });
   console.log("🧪 Datos de demostración cargados");
 }

@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { authFetch } from "@/lib/apiClient";
 import { useBusinessConfig, type ServiceLog } from "@/stores/businessConfig";
@@ -31,17 +32,19 @@ const PAGO: Record<string, ServiceLog["paymentMethod"]> = {
 
 /**
  * Servicios finalizados desde el API (fuente única para Dashboard y Reportes).
- * Por defecto, el mes en curso. La utilidad se calcula con el costo por minuto actual.
+ * Por defecto, el mes en curso en la hora local del dispositivo (el servidor
+ * corre en UTC). La utilidad se calcula con el costo por minuto actual.
  */
-export function useServiceLogs(desde?: Date, hasta?: Date) {
+export function useServiceLogs(desdeParam?: Date, hastaParam?: Date) {
   const costPerMinute = useBusinessConfig((s) => s.costPerMinute);
+  const now = new Date();
+  const desde = desdeParam ?? new Date(now.getFullYear(), now.getMonth(), 1);
+  const hasta = hastaParam ?? new Date(now.getFullYear(), now.getMonth() + 1, 1);
 
   const query = useQuery({
-    queryKey: [...SERVICE_LOGS_KEY, desde?.toISOString() ?? "mes", hasta?.toISOString() ?? "mes"],
+    queryKey: [...SERVICE_LOGS_KEY, desde.toISOString(), hasta.toISOString()],
     queryFn: async (): Promise<SesionFinalizada[]> => {
-      const params = new URLSearchParams();
-      if (desde) params.set("desde", desde.toISOString());
-      if (hasta) params.set("hasta", hasta.toISOString());
+      const params = new URLSearchParams({ desde: desde.toISOString(), hasta: hasta.toISOString() });
       const res = await authFetch(`${API_URL}/sesiones?${params}`);
       const body = await res.json();
       if (!res.ok || body.status !== 1) throw new Error(body.message || "No se pudieron cargar los servicios");
@@ -49,7 +52,7 @@ export function useServiceLogs(desde?: Date, hasta?: Date) {
     },
   });
 
-  const logs: ServiceLog[] = (query.data ?? []).map((s) => {
+  const logs: ServiceLog[] = useMemo(() => (query.data ?? []).map((s) => {
     const calculatedCost = s.duracion_real_min * costPerMinute + s.costo_material;
     return {
       id: s.id,
@@ -67,7 +70,7 @@ export function useServiceLogs(desde?: Date, hasta?: Date) {
       paymentMethod: PAGO[s.metodo_pago ?? ""] ?? "cash",
       addOns: s.adicionales,
     };
-  });
+  }), [query.data, costPerMinute]);
 
   return { logs, isLoading: query.isLoading, isError: query.isError, refetch: query.refetch };
 }
