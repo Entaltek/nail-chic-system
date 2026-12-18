@@ -15,7 +15,21 @@ export const DEMO_MODE =
 
 if (!DEMO_MODE && !import.meta.env.VITE_FIREBASE_API_KEY) {
   // Sin credenciales fuera de demo la app no puede autenticar: se avisa claramente.
-  console.error("Falta VITE_FIREBASE_API_KEY. Configura .env.development/.env.production o usa `npm run demo:web`.");
+  const msg = "Falta VITE_FIREBASE_API_KEY. Configura .env.development/.env.production o usa `npm run demo:web`.";
+  console.error(msg);
+  // También en la página, para que quien despliegue no vea una pantalla en blanco.
+  if (typeof document !== "undefined") {
+    const box = document.createElement("div");
+    box.setAttribute("role", "alert");
+    box.style.cssText =
+      "max-width:32rem;margin:15vh auto;padding:1.5rem;font:16px/1.5 system-ui,sans-serif;color:#7f1d1d;background:#fef2f2;border:1px solid #fecaca;border-radius:12px";
+    const title = document.createElement("strong");
+    title.textContent = "La app no está configurada";
+    const text = document.createElement("p");
+    text.textContent = msg;
+    box.append(title, text);
+    document.body.prepend(box);
+  }
 }
 
 const firebaseConfig = {
