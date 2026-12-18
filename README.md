@@ -30,6 +30,18 @@ firebase use dev
 npm run dev
 ```
 
+### Probar sin credenciales (modo demo)
+
+Dos terminales:
+
+```bash
+cd functions && npm install && cd ..
+npm run demo:api   # backend local con Firestore en memoria y datos de ejemplo (puerto 8790)
+npm run demo:web   # frontend en http://127.0.0.1:5173 con usuario de demostración
+```
+
+Los datos son ficticios y se reinician al detener el backend. Detalles en `docs/diseno-2026-12/README.md`.
+
 ### Comandos disponibles
 | Comando | Descripción |
 |---|---|

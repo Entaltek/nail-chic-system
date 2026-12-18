@@ -345,7 +345,7 @@ export default function GestionCategorias() {
             </p>
           </div>
 
-          <div className="flex gap-2">
+          <div className="flex gap-2 flex-wrap">
             <Button
               variant="outline"
               onClick={() => { setEditingSuperCat(null); setIsSuperCatDialogOpen(true); }}

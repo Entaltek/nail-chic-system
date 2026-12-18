@@ -1,7 +1,6 @@
-import { getFirestore } from 'firebase-admin/firestore';
+import { db } from '../../config/firebase';
 import { Sesion } from './sesiones.model';
 
-const db = getFirestore();
 const sesionesCol = db.collection('sesiones');
 const servicesCol = db.collection('services');
 const adicionalesCol = db.collection('adicionales');

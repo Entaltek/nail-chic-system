@@ -7,7 +7,7 @@ import { Clock, DollarSign, Upload, X, Star, Loader2 } from "lucide-react";
 import { NivelDiseno, Diseno } from "@/types/diseno.types";
 import { getComplexityVisuals } from "./NivelCounterCard";
 import { toast } from "@/hooks/use-toast";
-import { getAuth } from "firebase/auth";
+import { currentUser } from "@/config/firebaseConfig";
 
 interface NuevoDisenoModalProps {
   isOpen: boolean;
@@ -90,7 +90,7 @@ export const NuevoDisenoModal = ({
       if (tags) formData.append("tags", tags);
 
       // Obtener el token directamente
-      const user = getAuth().currentUser;
+      const user = currentUser();
       if (!user) throw new Error("No autenticado");
       const token = await user.getIdToken();
 

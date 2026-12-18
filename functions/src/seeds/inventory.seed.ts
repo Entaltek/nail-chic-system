@@ -122,7 +122,8 @@ export async function seedInventory() {
 
   items.forEach((item) => {
     const doc = ref.doc(item.id);
-    batch.set(doc, item);
+    // El repositorio lista solo productos con deletedAt == null; sin el campo no aparecerían.
+    batch.set(doc, { deletedAt: null, ...item });
   });
 
   await batch.commit();

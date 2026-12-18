@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import { getAuth } from "firebase/auth";
+import { currentUser } from "@/config/firebaseConfig";
 
 const API_URL = (import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_API_URL) ?? 'https://us-central1-entaltek-manicura.cloudfunctions.net/api';
 
@@ -10,7 +10,7 @@ export const useAdicionales = () => {
   const [loadingInv, setLoadingInv] = useState(false);
 
   const getToken = async () => {
-    const user = getAuth().currentUser;
+    const user = currentUser();
     if (!user) throw new Error("Usuario no autenticado");
     return await user.getIdToken();
   };

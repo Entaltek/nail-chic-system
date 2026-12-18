@@ -65,7 +65,7 @@ interface TimerState {
 }
 
 export default function ServicioEnCurso() {
-  const { costPerMinute } = useBusinessConfig();
+  const { costPerMinute, addServiceLog } = useBusinessConfig();
 
   // New API states
   const [services, setServices] = useState<any[]>([]);
@@ -339,6 +339,22 @@ export default function ServicioEnCurso() {
       const data = await res.json();
 
       if (data.status === 1 || data.status === 'success') {
+        // El Dashboard y Reportes leen el registro local de servicios; sin esto
+        // un servicio cobrado no aparecía en los indicadores del mes.
+        addServiceLog({
+          date: new Date(),
+          serviceId: timerState.serviceId || service?.id || '',
+          serviceName: timerState.serviceName || service?.name || 'Servicio',
+          estimatedMinutes,
+          realMinutes,
+          chargedAmount,
+          materialCost,
+          teamMemberId: selectedTeamMember,
+          teamMemberName: teamMember?.name ?? '',
+          paymentMethod: paymentMethod === 'efectivo' ? 'cash' : paymentMethod === 'tarjeta' ? 'card' : 'transfer',
+          addOns: adicionalesSeleccionados.map((a) => a.nombre ?? a.name ?? String(a.id)),
+        });
+
         // Show result
         setLastResult({
           realMinutes,
@@ -1014,8 +1030,9 @@ export default function ServicioEnCurso() {
               </div>
             </div>
 
-            {/* MAIN CTA TETHERED TO BOTTOM */}
-            <div className="shrink-0 mt-6 pt-2 border-t flex items-end">
+            {/* MAIN CTA TETHERED TO BOTTOM: en celular queda fija sobre la barra inferior */}
+            <div className="md:hidden h-24" aria-hidden="true" />
+            <div className="shrink-0 md:mt-6 pt-2 md:border-t flex items-end fixed md:static inset-x-0 bottom-[calc(64px+env(safe-area-inset-bottom))] z-20 px-4 md:px-0 pb-2 md:pb-0 bg-background/95 md:bg-transparent backdrop-blur md:backdrop-blur-none border-t">
               {!timerState.isRunning ? (
                 <Button
                   onClick={handleStart}

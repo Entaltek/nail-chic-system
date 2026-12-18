@@ -1,11 +1,11 @@
-import { getAuth } from "firebase/auth";
+import { currentUser } from "@/config/firebaseConfig";
 import { Diseno, DisenoListResponse } from "@/types/diseno.types";
 import { authFetch } from "@/lib/apiClient";
 
 const BASE_URL = (import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_API_URL) ?? 'https://us-central1-entaltek-manicura.cloudfunctions.net/api';
 
 const getAuthToken = async (): Promise<string> => {
-  const user = getAuth().currentUser;
+  const user = currentUser();
   if (!user) {
     throw new Error("Usuario no autenticado");
   }

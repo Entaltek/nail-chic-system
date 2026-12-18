@@ -1,7 +1,7 @@
-import { getAuth } from "firebase/auth";
+import { currentUser } from "@/config/firebaseConfig";
 
 export async function authFetch(url: string, options?: RequestInit) {
-  const user = getAuth().currentUser;
+  const user = currentUser();
   
   if (!user) {
     throw new Error("Usuario no autenticado");

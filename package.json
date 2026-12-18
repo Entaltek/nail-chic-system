@@ -11,7 +11,9 @@
     "deploy:prod": "npm run build && firebase use prod && firebase deploy",
     "deploy:preview": "npm run build:dev && firebase hosting:channel:deploy preview-$(date +%s)",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "demo:api": "cd functions && npm run build && DEMO_MODE=true PORT=8790 node lib/server.js",
+    "demo:web": "vite --mode demo --host 127.0.0.1 --port 5173"
   },
   "dependencies": {
     "@fontsource/quicksand": "^5.2.10",

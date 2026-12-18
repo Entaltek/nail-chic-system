@@ -831,10 +831,10 @@ export default function Inventario2() {
         <div className="flex flex-wrap gap-3 animate-fade-in">
           <Badge variant="secondary" className="py-1.5 px-3 text-sm">
             <Package className="h-3.5 w-3.5 mr-1.5" />
-            <span className="font-bold">{totalItems}</span> productos
+            <span className="font-bold mr-1">{totalItems}</span>productos
           </Badge>
           <Badge variant="secondary" className="py-1.5 px-3 text-sm">
-            <span className="font-bold text-primary">{inventoryCategories.length}</span> categorías
+            <span className="font-bold text-primary mr-1">{inventoryCategories.length}</span>categorías
           </Badge>
           {criticalItems > 0 && (
             <Badge variant="destructive" className="py-1.5 px-3 text-sm">

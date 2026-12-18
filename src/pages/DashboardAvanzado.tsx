@@ -13,6 +13,7 @@ import {
   Sparkles,
   ThumbsUp,
   ThumbsDown,
+  Timer,
 } from "lucide-react";
 import {
   PieChart,
@@ -77,10 +78,11 @@ export default function DashboardAvanzado() {
     monthlyAmount: (stats.totalRevenue * bucket.targetPercent) / 100,
   }));
 
-  // Health indicator
-  const isHealthy = expensePercent < 30 && stats.netProfit > 0;
-  const isWarning = expensePercent >= 30 && expensePercent < 50;
-  const isCritical = expensePercent >= 50 || stats.netProfit < 0;
+  // Health indicator (sin ingresos todavía no hay semáforo que evaluar)
+  const hasData = stats.totalRevenue > 0;
+  const isHealthy = hasData && expensePercent < 30 && stats.netProfit > 0;
+  const isWarning = hasData && expensePercent >= 30 && expensePercent < 50;
+  const isCritical = hasData && (expensePercent >= 50 || stats.netProfit < 0);
 
   return (
     <MainLayout>
@@ -100,6 +102,7 @@ export default function DashboardAvanzado() {
         <Card className={`shadow-card animate-fade-in border-2 ${
           isHealthy ? 'border-green-500 bg-green-50' :
           isWarning ? 'border-yellow-500 bg-yellow-50' :
+          !hasData ? 'border-border bg-card' :
           'border-destructive bg-destructive/5'
         }`}>
           <CardContent className="p-6">
@@ -107,20 +110,24 @@ export default function DashboardAvanzado() {
               {isHealthy && <ThumbsUp className="h-10 w-10 text-green-500" />}
               {isWarning && <AlertTriangle className="h-10 w-10 text-yellow-500" />}
               {isCritical && <ThumbsDown className="h-10 w-10 text-destructive" />}
+              {!hasData && <Timer className="h-10 w-10 text-primary" />}
               <div>
                 <h2 className={`text-xl font-bold ${
                   isHealthy ? 'text-green-700' :
                   isWarning ? 'text-yellow-700' :
+                  !hasData ? 'text-foreground' :
                   'text-destructive'
                 }`}>
                   {isHealthy && "¡Tu negocio está sano! 🎉"}
                   {isWarning && "⚠️ Atención: Gastos elevados"}
                   {isCritical && "🚨 Alerta: Revisa tu estructura de costos"}
+                  {!hasData && "Aún no hay servicios este mes"}
                 </h2>
                 <p className="text-sm text-muted-foreground">
                   {isHealthy && "Los gastos están controlados y generas utilidad positiva."}
                   {isWarning && "Los gastos representan más del 30% de tus ingresos."}
                   {isCritical && "Los gastos superan el 50% o estás teniendo pérdidas."}
+                  {!hasData && "Registra tu primer servicio en Servicio en Curso para ver el semáforo de tu negocio."}
                 </p>
               </div>
             </div>
@@ -169,7 +176,7 @@ export default function DashboardAvanzado() {
                 <span className="text-sm">Utilidad Neta</span>
               </div>
               <p className={`text-2xl font-bold ${stats.netProfit >= 0 ? 'text-green-600' : 'text-destructive'}`}>
-                ${stats.netProfit.toLocaleString()}
+                ${stats.netProfit.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
               </p>
             </CardContent>
           </Card>

@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { onAuthStateChanged, type User } from "firebase/auth";
-import { auth } from "@/config/firebaseConfig";
+import { auth, DEMO_MODE, demoUser } from "@/config/firebaseConfig";
 import { useUserStore } from "@/stores/userStore";
 
 type AuthCtx = { user: User | null; loading: boolean };
@@ -12,6 +12,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const { setCurrentUser, resetPermissions } = useUserStore();
 
   useEffect(() => {
+    if (DEMO_MODE) {
+      // Usuario de demostración: no hay Firebase configurado.
+      setUser(demoUser);
+      setCurrentUser(demoUser.uid, demoUser.email || undefined);
+      setLoading(false);
+      return;
+    }
     const unsub = onAuthStateChanged(auth, (u) => {
       if (u) {
         setUser(u);

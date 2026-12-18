@@ -1,5 +1,6 @@
 import express from "express";
 import cors from "cors";
+import { DEMO_MODE } from "./config/firebase";
 
 import categoryRoutes from "./modules/categories/category.routes";
 import inventoryRoutes from "./modules/inventory/inventoryItem.routes";
@@ -38,6 +39,8 @@ const corsMiddleware = cors({
   origin(origin, callback) {
     if (!origin) return callback(null, true);
     if (allowlist.has(origin)) return callback(null, true);
+    // Modo demo: se permite cualquier origen local.
+    if (DEMO_MODE && /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) return callback(null, true);
     return callback(new Error(`CORS blocked for origin: ${origin}`));
   },
   credentials: true,
