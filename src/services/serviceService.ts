@@ -1,9 +1,10 @@
+import { authFetch } from "@/lib/apiClient";
 import { ServiceDefinition } from "@/stores/businessConfig";
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
 export const getServices = async () => {
-  const res = await fetch(`${BASE_URL}/services`);
+  const res = await authFetch(`${BASE_URL}/services`);
 
   if (!res.ok) {
     const text = await res.text();
@@ -16,7 +17,7 @@ export const getServices = async () => {
 };
 
 export const createService = async (data: Omit<ServiceDefinition, 'id'>) => {
-  const res = await fetch(`${BASE_URL}/services`, {
+  const res = await authFetch(`${BASE_URL}/services`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(data),
@@ -33,7 +34,7 @@ export const createService = async (data: Omit<ServiceDefinition, 'id'>) => {
 };
 
 export const updateServiceApi = async (id: string, data: Partial<ServiceDefinition>) => {
-  const res = await fetch(`${BASE_URL}/services/${id}`, {
+  const res = await authFetch(`${BASE_URL}/services/${id}`, {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(data),
@@ -50,7 +51,7 @@ export const updateServiceApi = async (id: string, data: Partial<ServiceDefiniti
 };
 
 export const deleteServiceApi = async (id: string) => {
-  const res = await fetch(`${BASE_URL}/services/${id}`, {
+  const res = await authFetch(`${BASE_URL}/services/${id}`, {
     method: "DELETE",
   });
 

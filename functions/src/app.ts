@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
 import { DEMO_MODE } from "./config/firebase";
+import { requireAuth } from "./middlewares/auth";
 
 import categoryRoutes from "./modules/categories/category.routes";
 import inventoryRoutes from "./modules/inventory/inventoryItem.routes";
@@ -67,6 +68,11 @@ app.use((req, res, next) => {
   }
   express.urlencoded({ extended: true })(req, res, next);
 });
+
+/**
+ * Autenticación: todas las rutas exigen un token de Firebase válido.
+ */
+app.use(requireAuth);
 
 /**
  * Rutas

@@ -280,9 +280,6 @@ interface BusinessConfigState {
   // Services
   services: ServiceDefinition[];
   
-  // Service logs
-  serviceLogs: ServiceLog[];
-  
   // Design catalog
   designs: DesignItem[];
   
@@ -329,7 +326,6 @@ interface BusinessConfigState {
   updateService: (id: string, service: Partial<ServiceDefinition>) => void;
   removeService: (id: string) => void;
   
-  addServiceLog: (log: Omit<ServiceLog, 'id' | 'profit' | 'calculatedCost'>) => void;
   
   addDesign: (design: Omit<DesignItem, 'id' | 'createdAt'>) => void;
   removeDesign: (id: string) => void;
@@ -338,13 +334,6 @@ interface BusinessConfigState {
   
   // Computed values
   getBreakEvenServices: () => number;
-  getMonthlyStats: () => {
-    totalRevenue: number;
-    totalMaterialCost: number;
-    totalTimeValue: number;
-    netProfit: number;
-    servicesCount: number;
-  };
 }
 
 export async function fetchCategories(): Promise<InventoryCategory[]> {
@@ -553,7 +542,6 @@ export const useBusinessConfig = create<BusinessConfigState>()(
       extras: defaultExtras,
       nailArtTiers: defaultNailArtTiers,
       services: defaultServices,
-      serviceLogs: [],
       designs: [],
       
       includeAguinaldo: true,
@@ -750,21 +738,6 @@ export const useBusinessConfig = create<BusinessConfigState>()(
         services: state.services.filter((s) => s.id !== id),
       })),
       
-      addServiceLog: (log) => set((state) => {
-        const timeCost = log.realMinutes * state.costPerMinute;
-        const calculatedCost = timeCost + log.materialCost;
-        const profit = log.chargedAmount - calculatedCost;
-        
-        return {
-          serviceLogs: [...state.serviceLogs, {
-            ...log,
-            id: Date.now().toString(),
-            calculatedCost,
-            profit,
-          }],
-        };
-      }),
-      
       addDesign: (design) => set((state) => ({
         designs: [...state.designs, {
           ...design,
@@ -795,24 +768,6 @@ export const useBusinessConfig = create<BusinessConfigState>()(
           : 500;
         
         return Math.ceil(totalMonthlyRequired / avgTicket);
-      },
-      
-      getMonthlyStats: () => {
-        const state = get();
-        const now = new Date();
-        const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
-        
-        const monthLogs = state.serviceLogs.filter((log) => 
-          new Date(log.date) >= startOfMonth
-        );
-        
-        return {
-          totalRevenue: monthLogs.reduce((sum, log) => sum + log.chargedAmount, 0),
-          totalMaterialCost: monthLogs.reduce((sum, log) => sum + log.materialCost, 0),
-          totalTimeValue: monthLogs.reduce((sum, log) => sum + (log.realMinutes * state.costPerMinute), 0),
-          netProfit: monthLogs.reduce((sum, log) => sum + log.profit, 0),
-          servicesCount: monthLogs.length,
-        };
       },
     }),
     {

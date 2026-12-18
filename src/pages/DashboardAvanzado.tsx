@@ -24,6 +24,8 @@ import {
   Tooltip,
 } from "recharts";
 import { useBusinessConfig } from "@/stores/businessConfig";
+import { useServiceLogs } from "@/hooks/useServiceLogs";
+import { computeStats } from "@/lib/serviceStats";
 
 export default function DashboardAvanzado() {
   const {
@@ -32,13 +34,14 @@ export default function DashboardAvanzado() {
     includeAguinaldo,
     annualInsurance,
     services,
-    serviceLogs,
     savingsBuckets,
+    costPerMinute,
     getBreakEvenServices,
-    getMonthlyStats,
   } = useBusinessConfig();
 
-  const stats = getMonthlyStats();
+  // Servicios finalizados del mes, leídos del API (los ve cualquier dispositivo).
+  const { logs, isLoading, isError, refetch } = useServiceLogs();
+  const stats = computeStats(logs, costPerMinute);
   const breakEvenServices = getBreakEvenServices();
   
   // Monthly calculations
@@ -98,6 +101,17 @@ export default function DashboardAvanzado() {
           </p>
         </div>
 
+        {isError && (
+          <Card className="border-destructive bg-destructive/5" role="alert">
+            <CardContent className="p-4 flex flex-wrap items-center justify-between gap-3">
+              <p className="text-sm text-destructive">No se pudieron cargar los servicios del mes.</p>
+              <button type="button" onClick={() => refetch()} className="text-sm font-medium underline underline-offset-4">
+                Reintentar
+              </button>
+            </CardContent>
+          </Card>
+        )}
+
         {/* Health Status Banner */}
         <Card className={`shadow-card animate-fade-in border-2 ${
           isHealthy ? 'border-green-500 bg-green-50' :
@@ -121,7 +135,7 @@ export default function DashboardAvanzado() {
                   {isHealthy && "¡Tu negocio está sano! 🎉"}
                   {isWarning && "⚠️ Atención: Gastos elevados"}
                   {isCritical && "🚨 Alerta: Revisa tu estructura de costos"}
-                  {!hasData && "Aún no hay servicios este mes"}
+                  {!hasData && (isLoading ? "Cargando servicios del mes…" : "Aún no hay servicios este mes")}
                 </h2>
                 <p className="text-sm text-muted-foreground">
                   {isHealthy && "Los gastos están controlados y generas utilidad positiva."}

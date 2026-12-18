@@ -3,6 +3,9 @@ import { SesionesController } from './sesiones.controller';
 
 const router = Router();
 
+// Endpoint GET /api/sesiones?desde=&hasta= (servicios finalizados)
+router.get('/', SesionesController.listar);
+
 // Endpoint POST /api/sesiones/iniciar
 router.post('/iniciar', SesionesController.iniciar);
 

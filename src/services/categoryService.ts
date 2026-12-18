@@ -1,3 +1,4 @@
+import { authFetch } from "@/lib/apiClient";
 import type { InventoryCategory, SuperCategoryType } from "@/stores/businessConfig";
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL;
@@ -46,7 +47,7 @@ function extractCategories(json: CategoriesResponse): CategoryDTO[] {
 
 export const categoryService = {
   async getAll(): Promise<InventoryCategory[]> {
-    const res = await fetch(CATEGORIES_URL);
+    const res = await authFetch(CATEGORIES_URL);
     const json = (await res.json()) as CategoriesResponse;
 
     if (!res.ok) {
@@ -66,7 +67,7 @@ export const categoryService = {
   },
 
   async create(payload: Omit<InventoryCategory, "id" | "createdAt" | "updatedAt">) {
-    const res = await fetch(CATEGORIES_URL, {
+    const res = await authFetch(CATEGORIES_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),

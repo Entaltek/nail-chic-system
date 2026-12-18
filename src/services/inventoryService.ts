@@ -1,9 +1,10 @@
+import { authFetch } from "@/lib/apiClient";
 import { InventoryItem } from "../stores/businessConfig";
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
 export const getInventory = async () => {
-  const res = await fetch(`${BASE_URL}/inventory-items`);
+  const res = await authFetch(`${BASE_URL}/inventory-items`);
 
   if (!res.ok) {
     const text = await res.text();
@@ -21,7 +22,7 @@ export const createMovement = async (data: {
   quantity: number;
   reason?: string;
 }) => {
-  const res = await fetch(`${BASE_URL}/inventory-movements`, {
+  const res = await authFetch(`${BASE_URL}/inventory-movements`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(data),
@@ -37,7 +38,7 @@ export const createMovement = async (data: {
 };
 
 export const createInventoryItem = async (data: Omit<InventoryItem, "id">) => {
-  const res = await fetch(`${BASE_URL}/inventory-items`, {
+  const res = await authFetch(`${BASE_URL}/inventory-items`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(data),
@@ -53,7 +54,7 @@ export const createInventoryItem = async (data: Omit<InventoryItem, "id">) => {
 };
 
 export const updateInventoryItemApi = async (id: string, data: Partial<InventoryItem>) => {
-  const res = await fetch(`${BASE_URL}/inventory-items/${id}`, {
+  const res = await authFetch(`${BASE_URL}/inventory-items/${id}`, {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(data),
@@ -69,7 +70,7 @@ export const updateInventoryItemApi = async (id: string, data: Partial<Inventory
 };
 
 export const deleteInventoryItemApi = async (id: string) => {
-  const res = await fetch(`${BASE_URL}/inventory-items/${id}`, {
+  const res = await authFetch(`${BASE_URL}/inventory-items/${id}`, {
     method: "DELETE",
   });
 

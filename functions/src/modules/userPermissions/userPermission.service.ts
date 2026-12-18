@@ -2,7 +2,7 @@ import * as admin from 'firebase-admin';
 import * as repository from './userPermission.repository';
 import { UserPermission } from './userPermission.model';
 
-const SUPER_ADMIN_EMAIL = 'sebastian.cano@entaltek.com';
+import { isSuperAdminEmail } from '../../config/admin';
 
 export const getAllPermissions = async () => {
   return await repository.getAll();
@@ -13,7 +13,7 @@ export const getPermissionsByUserId = async (userId: string) => {
 };
 
 export const updatePermissions = async (userId: string, email: string, modules: UserPermission['modules'], displayName?: string) => {
-  if (email === SUPER_ADMIN_EMAIL) {
+  if (isSuperAdminEmail(email)) {
     throw new Error('No se pueden modificar los permisos del super admin');
   }
 

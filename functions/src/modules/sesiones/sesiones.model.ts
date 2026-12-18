@@ -19,6 +19,10 @@ export interface Sesion {
   adicionales: SesionAdicional[];
   precio_adicionales: number;
   precio_estimado: number;
+  /** Costo de material del servicio al momento de iniciar (para utilidad). */
+  costo_material?: number;
+  /** uid de quien registró el servicio. */
+  creado_por?: string | null;
   precio_cobrado: number | null;
   tiempo_estimado_min: number;
   duracion_real_min: number | null;

@@ -1,4 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { SERVICE_LOGS_KEY } from "@/hooks/useServiceLogs";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -65,7 +67,8 @@ interface TimerState {
 }
 
 export default function ServicioEnCurso() {
-  const { costPerMinute, addServiceLog } = useBusinessConfig();
+  const { costPerMinute } = useBusinessConfig();
+  const queryClient = useQueryClient();
 
   // New API states
   const [services, setServices] = useState<any[]>([]);
@@ -339,21 +342,8 @@ export default function ServicioEnCurso() {
       const data = await res.json();
 
       if (data.status === 1 || data.status === 'success') {
-        // El Dashboard y Reportes leen el registro local de servicios; sin esto
-        // un servicio cobrado no aparecía en los indicadores del mes.
-        addServiceLog({
-          date: new Date(),
-          serviceId: timerState.serviceId || service?.id || '',
-          serviceName: timerState.serviceName || service?.name || 'Servicio',
-          estimatedMinutes,
-          realMinutes,
-          chargedAmount,
-          materialCost,
-          teamMemberId: selectedTeamMember,
-          teamMemberName: teamMember?.name ?? '',
-          paymentMethod: paymentMethod === 'efectivo' ? 'cash' : paymentMethod === 'tarjeta' ? 'card' : 'transfer',
-          addOns: adicionalesSeleccionados.map((a) => a.nombre ?? a.name ?? String(a.id)),
-        });
+        // El Dashboard y Reportes leen los servicios finalizados del API.
+        queryClient.invalidateQueries({ queryKey: SERVICE_LOGS_KEY });
 
         // Show result
         setLastResult({

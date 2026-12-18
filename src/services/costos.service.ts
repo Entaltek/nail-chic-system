@@ -1,7 +1,8 @@
+import { authFetch } from "@/lib/apiClient";
 const API_URL = (import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_API_URL) ?? 'https://us-central1-entaltek-manicura.cloudfunctions.net/api';
 
 export const getResumen = async () => {
-  const res = await fetch(`${API_URL}/costos/resumen`, {
+  const res = await authFetch(`${API_URL}/costos/resumen`, {
     headers: { 'Content-Type': 'application/json' },
   });
   const data = await res.json();
@@ -10,7 +11,7 @@ export const getResumen = async () => {
 };
 
 export const getMetaMensual = async () => {
-  const res = await fetch(`${API_URL}/costos/meta-mensual`, {
+  const res = await authFetch(`${API_URL}/costos/meta-mensual`, {
     headers: { 'Content-Type': 'application/json' },
   });
   const data = await res.json();
@@ -19,7 +20,7 @@ export const getMetaMensual = async () => {
 };
 
 export const updateMetaMensual = async (payload: any) => {
-  const res = await fetch(`${API_URL}/costos/meta-mensual`, {
+  const res = await authFetch(`${API_URL}/costos/meta-mensual`, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
@@ -31,7 +32,7 @@ export const updateMetaMensual = async (payload: any) => {
 
 // COSTOS FIJOS
 export const getCostosFijos = async () => {
-  const res = await fetch(`${API_URL}/costos-fijos`, {
+  const res = await authFetch(`${API_URL}/costos-fijos`, {
     headers: { 'Content-Type': 'application/json' },
   });
   const data = await res.json();
@@ -40,7 +41,7 @@ export const getCostosFijos = async () => {
 };
 
 export const createCostoFijo = async (payload: any) => {
-  const res = await fetch(`${API_URL}/costos-fijos`, {
+  const res = await authFetch(`${API_URL}/costos-fijos`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
@@ -51,7 +52,7 @@ export const createCostoFijo = async (payload: any) => {
 };
 
 export const updateCostoFijo = async (id: string, payload: any) => {
-  const res = await fetch(`${API_URL}/costos-fijos/${id}`, {
+  const res = await authFetch(`${API_URL}/costos-fijos/${id}`, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
@@ -62,7 +63,7 @@ export const updateCostoFijo = async (id: string, payload: any) => {
 };
 
 export const deleteCostoFijo = async (id: string) => {
-  const res = await fetch(`${API_URL}/costos-fijos/${id}`, {
+  const res = await authFetch(`${API_URL}/costos-fijos/${id}`, {
     method: 'DELETE',
     headers: { 'Content-Type': 'application/json' },
   });
@@ -73,7 +74,7 @@ export const deleteCostoFijo = async (id: string) => {
 
 // FONDOS AHORRO
 export const getFondosAhorro = async () => {
-  const res = await fetch(`${API_URL}/fondos-ahorro`, {
+  const res = await authFetch(`${API_URL}/fondos-ahorro`, {
     headers: { 'Content-Type': 'application/json' },
   });
   const data = await res.json();
@@ -82,7 +83,7 @@ export const getFondosAhorro = async () => {
 };
 
 export const createFondoAhorro = async (payload: any) => {
-  const res = await fetch(`${API_URL}/fondos-ahorro`, {
+  const res = await authFetch(`${API_URL}/fondos-ahorro`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
@@ -93,7 +94,7 @@ export const createFondoAhorro = async (payload: any) => {
 };
 
 export const updateFondoAhorro = async (id: string, payload: any) => {
-  const res = await fetch(`${API_URL}/fondos-ahorro/${id}`, {
+  const res = await authFetch(`${API_URL}/fondos-ahorro/${id}`, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
@@ -104,7 +105,7 @@ export const updateFondoAhorro = async (id: string, payload: any) => {
 };
 
 export const deleteFondoAhorro = async (id: string) => {
-  const res = await fetch(`${API_URL}/fondos-ahorro/${id}`, {
+  const res = await authFetch(`${API_URL}/fondos-ahorro/${id}`, {
     method: 'DELETE',
     headers: { 'Content-Type': 'application/json' },
   });
@@ -115,7 +116,7 @@ export const deleteFondoAhorro = async (id: string) => {
 
 // TIPOS GASTO
 export const getTiposGasto = async () => {
-  const res = await fetch(`${API_URL}/tipos-gasto`, {
+  const res = await authFetch(`${API_URL}/tipos-gasto`, {
     headers: { 'Content-Type': 'application/json' },
   });
   const data = await res.json();
@@ -124,7 +125,7 @@ export const getTiposGasto = async () => {
 };
 
 export const createTipoGasto = async (payload: { nombre: string; color: string }) => {
-  const res = await fetch(`${API_URL}/tipos-gasto`, {
+  const res = await authFetch(`${API_URL}/tipos-gasto`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
@@ -135,7 +136,7 @@ export const createTipoGasto = async (payload: { nombre: string; color: string }
 };
 
 export const updateTipoGasto = async (id: string, payload: { nombre?: string; color?: string }) => {
-  const res = await fetch(`${API_URL}/tipos-gasto/${id}`, {
+  const res = await authFetch(`${API_URL}/tipos-gasto/${id}`, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
@@ -146,7 +147,7 @@ export const updateTipoGasto = async (id: string, payload: { nombre?: string; co
 };
 
 export const deleteTipoGasto = async (id: string) => {
-  const res = await fetch(`${API_URL}/tipos-gasto/${id}`, {
+  const res = await authFetch(`${API_URL}/tipos-gasto/${id}`, {
     method: 'DELETE',
     headers: { 'Content-Type': 'application/json' },
   });

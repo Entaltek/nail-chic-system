@@ -1,3 +1,4 @@
+import { authFetch } from "@/lib/apiClient";
 import type { SuperCategory } from "@/stores/businessConfig";
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL;
@@ -48,7 +49,7 @@ function extractSuperCategories(json: SuperCategoriesResponse): SuperCategoryDTO
 
 export const superCategoryService = {
   async getAll(): Promise<SuperCategory[]> {
-    const res = await fetch(SUPER_CATEGORIES_URL);
+    const res = await authFetch(SUPER_CATEGORIES_URL);
     const json = (await res.json()) as SuperCategoriesResponse;
 
     if (!res.ok) {
@@ -78,7 +79,7 @@ export const superCategoryService = {
       // Backend ignorará el description si no lo maneja, o lo puede guardar
     };
 
-    const res = await fetch(SUPER_CATEGORIES_URL, {
+    const res = await authFetch(SUPER_CATEGORIES_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(backendPayload),
@@ -98,7 +99,7 @@ export const superCategoryService = {
       };
     }
 
-    const res = await fetch(`${SUPER_CATEGORIES_URL}/${id}`, {
+    const res = await authFetch(`${SUPER_CATEGORIES_URL}/${id}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(backendPayload),
@@ -109,7 +110,7 @@ export const superCategoryService = {
   },
 
   async delete(id: string) {
-    const res = await fetch(`${SUPER_CATEGORIES_URL}/${id}`, {
+    const res = await authFetch(`${SUPER_CATEGORIES_URL}/${id}`, {
       method: "DELETE",
     });
     

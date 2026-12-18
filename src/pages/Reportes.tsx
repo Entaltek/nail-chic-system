@@ -30,6 +30,8 @@ import {
   ReferenceLine,
 } from "recharts";
 import { useBusinessConfig } from "@/stores/businessConfig";
+import { useServiceLogs } from "@/hooks/useServiceLogs";
+import { computeStats } from "@/lib/serviceStats";
 
 // Mock data for the matrix (since we may not have enough real logs)
 const generateMockServiceData = (services: { id: string; name: string; basePrice: number; estimatedMinutes: number }[]) => {
@@ -48,13 +50,14 @@ const generateMockServiceData = (services: { id: string; name: string; basePrice
 export default function Reportes() {
   const {
     services,
-    serviceLogs,
     savingsBuckets,
     desiredMonthlySalary,
-    getMonthlyStats,
+    costPerMinute,
   } = useBusinessConfig();
 
-  const stats = getMonthlyStats();
+  // Servicios finalizados del mes desde el API (misma fuente que el Dashboard).
+  const { logs: serviceLogs } = useServiceLogs();
+  const stats = computeStats(serviceLogs, costPerMinute);
 
   // CAC Inputs
   const [marketingSpend, setMarketingSpend] = useState(300);
