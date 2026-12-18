@@ -92,7 +92,13 @@ Revisión independiente de este cambio: ronda 1 REQUIERE CAMBIOS (sin bloqueante
 
 Comprobado con el API demo: sin token, 401 en todas las rutas; usuario normal, 403 en `/users` y al cambiar permisos; 10 secciones sin respuestas de error; servicio finalizado visible en el Dashboard desde un navegador limpio.
 
+Revisión independiente, ronda 2: **APROBABLE**. Después de la ronda: la app muestra "Tu cuenta aún no tiene acceso" a una cuenta sin módulos (`src/auth/ProtectedLayout.tsx`), Servicio ya no lee los ingresos del mes (`GET /sesiones` solo para Dashboard, Reportes, Costos y Configuración) y el modelo de permisos del backend usa los mismos ids que el frontend.
+
+**Antes de desplegar estos cambios:** toda cuenta que no sea el super admin necesita un documento en `userPermissions` con al menos un módulo en `true`; si no, se queda sin acceso. Revisa en el panel de permisos a cada persona del salón **antes** de publicar. Al quitar permisos, otras instancias de Cloud Functions pueden tardar hasta 30 s en notarlo.
+
 Pendiente de Carlos:
+
+- **Equipo por cuenta, no por salón:** `team-members` se filtra por `ownerId`, así que una empleada que solo tiene Servicio ve la lista de técnicas vacía y no puede iniciar un servicio desde la pantalla. Si varias personas van a usar el mismo salón, el equipo debe ser del salón.
 
 - **Hallazgo 5 · Alerta roja con utilidad positiva:** el semáforo suma los gastos fijos del mes completo y la utilidad no. Hay que decidir qué fórmula muestra la verdad del negocio.
 - Los datos (clientas, inventario) no están separados por negocio o dueña: cualquier cuenta con permisos ve los de todo el salón. Está bien para un solo salón; si se vende a varios, hay que agregar un `ownerId` por documento.

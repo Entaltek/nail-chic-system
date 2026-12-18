@@ -42,12 +42,14 @@ const READ_MODULES: Record<string, string[]> = {
   "fondos-ahorro": FINANCE,
   "tipos-gasto": FINANCE,
   // GET /sesiones (servicios cobrados) alimenta Dashboard y Reportes.
-  sesiones: ["servicio", ...FINANCE],
+  sesiones: FINANCE,
 };
 
 /** Rutas con su propio control (super admin o el propio usuario). */
 const SELF_MANAGED = new Set(["users", "user-permissions"]);
 
+// Caché por instancia: en Cloud Functions, otra instancia puede tardar hasta
+// 30 s en notar que se quitaron permisos.
 const CACHE_MS = 30_000;
 const cache = new Map<string, { modules: Record<string, boolean>; at: number }>();
 
